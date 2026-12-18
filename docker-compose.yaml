@@ -1,0 +1,57 @@
+# Infra compartida de desarrollo. Levantar con:
+#   docker compose --env-file backend/.env up -d
+# La app puede correr en el host (npm run start:dev, DB_HOST=localhost) o en docker (backend/docker-compose.yaml).
+name: cashtrackr-infra
+
+services:
+    postgres:
+        image: postgres:18
+        container_name: postgres18
+        restart: always
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: 123654on
+            POSTGRES_DB: DB_CASHTRACKR
+        ports:
+            - "5432:5432"
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U postgres -d 123654on"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        # PG18+: PGDATA es /var/lib/postgresql/18/docker, se monta el padre (no /data).
+        volumes:
+            - ./pg/data:/var/lib/postgresql
+
+    redis:
+        image: redis:7-alpine
+        container_name: redis7
+        restart: always
+        ports:
+            - "${REDIS_PORT:-6379}:6379"
+
+    pgadmin:
+        image: dpage/pgadmin4
+        restart: always
+        ports:
+            - "8080:80"
+        environment:
+            PGADMIN_DEFAULT_EMAIL: admin@correo.com
+            PGADMIN_DEFAULT_PASSWORD: admin
+        depends_on:
+            - postgres
+        volumes:
+            - ./pg/pgadmin:/var/lib/pgadmin
+
+    # Bandeja de correo de desarrollo: recibe todo por SMTP y lo muestra en http://localhost:8025
+    mailpit:
+        image: axllent/mailpit
+        container_name: mailpit
+        restart: always
+        ports:
+            - "${MAIL_UI_PORT:-8025}:8025"
+            - "${MAIL_PORT:-1025}:1025"
+
+networks:
+    default:
+        name: cashtrackr-net
