@@ -25,7 +25,9 @@
             <nav class="flex flex-col lg:flex-row gap-4">
                 <a href="{{ route('login') }}" class="text-white font-bold uppercase p-2">Iniciar Sesión</a>
                 <a href="{{ route('register') }}"
-                    class="font-bold uppercase border-2 border-amber-500 px-5 py-2 text-amber-500">Crear Cuenta</a>
+                    class="font-bold uppercase border-2 border-amber-500 px-5 py-2 text-amber-500 hover:bg-amber-500 hover:text-white transition-colors">
+                    Crear Cuenta
+                </a>
             </nav>
         </div>
     </header>
