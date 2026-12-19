@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,4 @@ Route::get('/', function () {
 
 Route::get('/auth/register', [RegisterController::class, 'index'])->name('register');
 
-Route::get('/auth/login', function() {
-    return view('auth.login');
-})->name('login');
+Route::get('/auth/login', [LoginController::class, 'index'])->name('login');
